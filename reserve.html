@@ -1024,7 +1024,7 @@ window.SEASHANTY = {
      Paste the number below and the widget embeds itself; leave it null and
      the page shows a direct link to the booking site instead. */
   resdiaryName:   "SeaShantyCafe",
-  resdiarySiteId: null,
+  resdiarySiteId: 18479,
 
   phone:"+441407728200", phoneText:"01407 728 200",
   email:"info@seashantycafe.co.uk",
@@ -1356,7 +1356,8 @@ document.readyState==="loading"
 </script>
 <script>
 /* Load the ResDiary widget into the slot. If the frame doesn't come back
-   within 6 seconds we leave the fallback (and its direct link) in place. */
+   within 10 seconds we leave the fallback (and its direct link) in place.
+   Not lazy-loaded: browsers may never load a lazy iframe that starts hidden. */
 (() => {
   const C = window.SEASHANTY;
   const slot = document.getElementById("bookEmbed");
@@ -1367,13 +1368,17 @@ document.readyState==="loading"
   f.title = "Book a table at the Sea Shanty Cafe";
   f.src   = "https://booking.resdiary.com/widget/Standard/"
           + C.resdiaryName + "/" + C.resdiarySiteId;
-  f.style.cssText = "width:100%;min-height:760px;border:0;display:none";
-  f.loading = "lazy";
+  /* Same size as the widget on the cafe's current site (540px wide, 940px tall) */
+  f.style.cssText = "width:100%;max-width:540px;height:940px;margin:0 auto;border:0;display:none";
   slot.appendChild(f);
 
   let done = false;
-  f.addEventListener("load", () => { done = true; fb.remove(); f.style.display = "block"; });
-  setTimeout(() => { if(!done) f.remove(); }, 6000);
+  f.addEventListener("load", () => {
+    done = true; fb.remove();
+    slot.style.background = "#fff";
+    f.style.display = "block";
+  });
+  setTimeout(() => { if(!done) f.remove(); }, 10000);
 })();
 </script>
 <script>
